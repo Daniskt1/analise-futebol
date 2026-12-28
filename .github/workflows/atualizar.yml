@@ -1,0 +1,42 @@
+# Todo dia de manhã: busca os jogos novos, salva os dados e coloca o site no ar.
+name: Atualizar site
+on:
+  schedule:
+    - cron: "20 11 * * *" # 8h20 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # se uma fonte falhar, o site fica com os últimos dados salvos
+      - run: python atualizar.py
+        continue-on-error: true
+      - run: python jogadores.py
+        continue-on-error: true
+      - name: Salvar dados novos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html jogadores.js
+          git diff --cached --quiet || (git commit -m "Dados atualizados" && git push)
+      - name: Separar os arquivos do site
+        run: mkdir _site && cp index.html live.html *.js _site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: pages
+        uses: actions/deploy-pages@v4
