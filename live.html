@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Tela para live</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#14161a;color:#fff;font:400 24px/1.3 Archivo,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+html.limpo,.limpo body{background:transparent}
+/* palco fixo de 1920x1080, ajustado ao tamanho da janela */
+#palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.topo{position:absolute;inset:0 0 auto;height:140px;display:grid;grid-template-columns:1fr 420px 1fr}
+.tm{display:flex;align-items:center;padding:0 48px;font-size:54px;font-weight:800;font-stretch:82%;line-height:1}.tm:last-child{justify-content:flex-end}
+.pc{background:#fff;color:#14161a;display:grid;place-content:center;text-align:center}.pc b{font-size:84px;line-height:.95;font-stretch:82%;font-weight:800}.pc span{font-size:26px;font-weight:700}
+.vivo{color:#c4161c}
+#campo{position:absolute;left:0;top:140px;width:1340px;height:940px;background:repeating-linear-gradient(90deg,#1f7a43 0 8.333%,#23854a 8.333% 16.666%)}
+#campo svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;pointer-events:none}#campo svg *{vector-effect:non-scaling-stroke}.mk{stroke-width:3;stroke-opacity:.5}
+#li{stroke-width:5}#li line{stroke:#ffd23e}#li rect{fill:#fff;fill-opacity:.14;stroke:none}
+.jg{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;width:170px;border:0;background:none;padding:0;color:#fff;font:inherit;cursor:pointer;z-index:1}
+.jg i{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:3px solid #fff;font-style:normal;font-size:27px;font-weight:700}
+.jg span{font-size:21px;line-height:1.15;font-weight:600;background:#0d2c19;border-radius:5px;padding:2px 9px;min-width:max-content}.jg u{text-decoration:none;color:#ffd23e}
+.off{opacity:.3}.eu i{outline:6px solid #fff}.r1 i{outline:7px solid #ffd23e}.r2 i{outline:5px dashed #ffd23e;outline-offset:2px}.eu,.r1,.r2{z-index:2}
+.tag{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#0d2c19;border-radius:6px;padding:5px 16px;font-size:23px;font-weight:600;white-space:nowrap;z-index:3}
+#lado{position:absolute;left:1340px;top:140px;width:580px;height:940px;padding:18px 34px;display:flex;flex-direction:column;background:#1d2026}
+.l{display:grid;grid-template-columns:90px 1fr 90px;align-items:baseline;gap:0 8px;padding:9px 0 0}.l b{font-size:38px;line-height:1.05;font-stretch:85%}.l b:nth-of-type(2){text-align:right}.l span{text-align:center;font-weight:600;font-size:25px}
+.bar{grid-column:1/4;display:flex;gap:4px;height:11px;margin-top:6px;background:#343941}.bar i{display:block}
+.lc{margin-top:auto;padding-top:12px}.lc div{display:grid;grid-template-columns:86px 1fr;border-top:1px solid #3b414b;padding:8px 0;font-size:23px}
+.cam #lado{height:576px}.cam .l{padding-top:5px}.cam .l b{font-size:32px}.cam .l span{font-size:22px}.cam .bar{height:8px;margin-top:3px}.cam .lc{display:none}
+#cam{display:none;position:absolute;left:1340px;top:716px;width:580px;height:364px;border:5px solid #fff;background:#14161a;place-items:center;color:#b0b5bd}.cam #cam{display:grid}
+/* cena estatísticas */
+#est{position:absolute;inset:140px 0 0;padding:34px 160px;display:none;flex-direction:column;justify-content:space-between}
+#est .l{grid-template-columns:200px 1fr 200px;padding:0}#est .l b{font-size:62px}#est .l span{font-size:36px}#est .bar{height:18px}
+.c-estatisticas #campo,.c-estatisticas #lado,.c-estatisticas #cam{display:none}.c-estatisticas #est{display:flex}
+/* cena placar: só a barra, fundo transparente */
+#mini{display:none;position:absolute;left:50px;top:46px}.c-placar>:not(#mini){display:none}.c-placar #mini{display:block}
+.mi{display:flex;align-items:stretch;font-weight:800;font-stretch:85%;font-size:36px;line-height:1;width:max-content}.mi>*{padding:15px 22px}.mi .p{background:#fff;color:#14161a}.mi .t{background:#c4161c;font-size:28px;display:grid;place-items:center}.mi .t.n{background:#3b3f46}
+.ul{background:#14161a;font-size:25px;padding:10px 22px;width:max-content;font-weight:600}
+/* aviso dos 15 minutos */
+#aviso{position:absolute;left:670px;bottom:26px;transform:translateX(-50%);display:grid;gap:10px;z-index:4}#aviso:empty{display:none}.c-estatisticas #aviso{left:960px;bottom:14px;display:flex}.c-estatisticas #aviso:empty{display:none}.com-av #est{padding:22px 160px 124px}.com-av #est .l b{font-size:52px}.com-av #est .bar{height:14px}
+.av{background:#ffd23e;color:#14161a;border-radius:8px;padding:12px 24px;text-align:center;font-size:23px;line-height:1.25;width:max-content;max-width:1200px}.av b{display:block;font-size:31px;font-stretch:85%;font-weight:800}#mini .av{text-align:left;margin-top:8px}
+/* controles: aparecem ao mexer o mouse */
+#ctl{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:center;background:#fff;color:#14161a;border-radius:10px;padding:14px 18px;font-size:14px;z-index:9;width:max-content;max-width:calc(100vw - 24px);transition:opacity .2s}
+#ctl.x{opacity:0;pointer-events:none}#ctl label{display:grid;gap:3px}#ctl .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
+#ctl select,#ctl button{font:inherit;font-size:16px;min-height:44px;border:1.5px solid #b9bdc4;border-radius:6px;background:#fff;color:#14161a;padding:6px 10px}#ctl button{font-weight:700;cursor:pointer}#ctl input{width:20px;height:20px}#ctl p{margin:0;flex-basis:100%;text-align:center}
+:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#ctl{transition:none}}
+</style></head><body>
+<div id="palco">
+<div class="topo" id="topo"></div>
+<div id="campo"><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V100M0 21H15V79H0M0 37H5V63H0M100 21H85V79H100M100 37H95V63H100"/><ellipse cx="50" cy="50" rx="9" ry="12.8"/></svg><svg id="li" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div class="tag" id="tag"></div><div id="js"></div></div>
+<div id="lado"></div><div id="cam">Espaço da sua câmera</div><div id="est"></div><div id="aviso" role="status"></div><div id="mini"></div>
+</div>
+<div id="ctl"><label>Jogo<select id="jogo"></select></label><label>Cena<select id="cena"><option value="campo">Campo e estatísticas</option><option value="estatisticas">Só estatísticas</option><option value="placar">Só o placar (fundo transparente)</option></select></label><label>Número no campo<select id="num"></select></label><label class="ck"><input type="checkbox" id="girar">Trocar número a cada 12 s</label><label class="ck"><input type="checkbox" id="cama">Espaço para câmera</label><button id="copia">Copiar link desta tela</button><p id="msg">Estes controles somem quando o mouse para. Clique num jogador para mostrar os confrontos.</p></div>
+<script src="jogadores.js"></script><script src="fonte.js"></script><script src="campo.js"></script><script src="aviso.js"></script>
+<script>
+{
+const {esc,nm,cores,pega,rodada,ler,situ,EV}=window.FONTE,F=window.FUT,J=window.JOGADORES,$=i=>document.getElementById(i),br=x=>String(x).replace('.',',');
+const NUM=[['4','Chutes'],['5','Chutes no alvo'],['6','Faltas feitas'],['7','Faltas sofridas'],['14','Desarmes'],['8','Impedimentos'],['9','Cartões amarelos'],['11','Gols']];
+const EST=[['possessionPct','Posse (%)'],['totalShots','Chutes'],['shotsOnTarget','Chutes no alvo'],['wonCorners','Escanteios'],['foulsCommitted','Faltas'],['totalTackles','Desarmes'],['offsides','Impedimentos'],['yellowCards','Amarelos'],['redCards','Vermelhos']];
+const q=new URLSearchParams(location.search),o={h:q.get('casa')||'',a:q.get('fora')||'',cena:q.get('cena')||'campo',num:q.get('num')||'4',girar:q.get('girar')=='1',cam:q.get('camera')=='1'};
+if(!['campo','estatisticas','placar'].includes(o.cena))o.cena='campo';if(!NUM.some(n=>n[0]==o.num))o.num='4';
+let avisos=[],jogos=[],d=null,T=[],foco=null,falha=false,tl,td,ped=0;
+const atual=()=>jogos.find(j=>j.h==o.h&&j.a==o.a)||(o.h&&o.a?null:jogos[0]);
+const media=(id,t,k)=>{const l=(J.jog[id]?.j||[]).filter(l=>J.jogos[l[0]][1+l[1]]==t&&l[k]!=null);return l.length?l.reduce((a,x)=>a+x[k],0)/l.length:0};
+const vivo=(id,k)=>{for(const e of d?.esc||[])if(e?.num[id])return e.num[id][k-4];return 0};
+const rolando=()=>d&&d.st!='pre';
+async function buscaLista(){clearTimeout(tl);try{jogos=await rodada();falha=false}catch{falha=true}menu();desenha();buscaAvisos();tl=setTimeout(buscaLista,jogos.some(j=>j.st=='in')||falha?3e4:12e4)}
+// aviso dos 15 minutos: confere todos os jogos que estão nessa hora, não só o da tela
+async function buscaAvisos(){const L=[];for(const j of jogos.filter(window.AVISO.naHora)){try{const x=window.AVISO.sinal(J,await pega('summary?event='+encodeURIComponent(j.id)),j.h,j.a,j.d.slice(0,10));if(x.ok)L.push({...x,j})}catch{const v=avisos.find(a=>a.j.id==j.id);if(v)L.push(v)}}avisos=L;desenha()}
+const caixa=()=>avisos.filter(v=>!(d&&v.j.h==ult[0]&&v.j.a==ult[1]&&(+d.g[0]||+d.g[1]))).slice(0,2).map(v=>`<div class="av"><b>${nm(v.j.h)} x ${nm(v.j.a)}: sinais de gol no 1º tempo</b>${br(v.q.toFixed(1))} gols esperados, ${v.area} chutes na área e ${v.alvo} no alvo em 15 minutos</div>`).join('');
+async function buscaJogo(){clearTimeout(td);const j=atual(),n=++ped;if(j){try{const x=ler(await pega('summary?event='+encodeURIComponent(j.id)),j);if(n!=ped)return;d=x;falha=false}catch{if(n!=ped)return;falha=true}desenha()}td=setTimeout(buscaJogo,!j||falha||d?.st=='in'?(j?2e4:5e3):6e4)}
+function menu(){const j=atual(),L=[...jogos];$('jogo').innerHTML='<option value="">Automático (jogo em andamento)</option>'+L.map(x=>`<option value="${esc(x.h+'|'+x.a)}">${nm(x.h)} x ${nm(x.a)} (${esc(situ(x))})</option>`).join('')+(o.h&&!j?`<option value="${esc(o.h+'|'+o.a)}">${nm(o.h)} x ${nm(o.a)}</option>`:'');$('jogo').value=o.h?o.h+'|'+o.a:''}
+const pos=(i,v)=>[i?96-v.d*44:4+v.d*44,8+(i?1-v.x:v.x)*83];
+function linhas(c){const E=EST.map(([k,n])=>{const a=d.est[0][k]??0,b=d.est[1][k]??0,t=a+b;return `<div class="l"><b>${br(a)}</b><span>${n}</span><b>${br(b)}</b><div class="bar">${t?`<i style="width:${a/t*100}%;background:${c[0]}"></i><i style="flex:1;background:${c[1]}"></i>`:''}</div></div>`}).join('');return E}
+const lance=(e,h,a)=>{const t=EV(e.t);return `${t}${e.i<0?'':', '+nm([h,a][e.i])}: ${esc(t=='Troca'&&e.n.length>1?`entra ${F.curto(e.n[0])}, sai ${F.curto(e.n[1])}`:e.n[0]?F.curto(e.n[0]):'')}`};
+let ult=['',''];
+function desenha(){
+ const P=$('palco'),j=atual(),h=j?.h||o.h,a=j?.a||o.a;P.className='c-'+o.cena+(o.cam?' cam':'');document.documentElement.classList.toggle('limpo',o.cena=='placar');
+ if(!h||!a){$('topo').innerHTML=`<div class="tm">${falha?'Sem conexão com a fonte. Tentando de novo.':'Carregando os jogos'}</div>`;return}
+ if(ult[0]!=h||ult[1]!=a){ult=[h,a];foco=null}
+ P.classList.toggle('com-av',!!($('aviso').innerHTML=caixa()));
+ const c=cores(h,a),b=c.map(x=>x=='#17191d'?'#8b919b':x),g=rolando()?d.g:null,st=j?situ({...j,...(d||{}),d:j.d}):'Antes do jogo',on=d?.st=='in';
+ $('topo').innerHTML=`<div class="tm" style="background:${c[0]}">${nm(h)}</div><div class="pc"><b>${g?`${esc(g[0])} a ${esc(g[1])}`:'x'}</b><span class="${on?'vivo':''}">${esc(st)}${falha?' (sem conexão)':''}</span></div><div class="tm" style="background:${c[1]}">${nm(a)}</div>`;
+ const G=(d?.ev||[]).filter(e=>/^Gol|Vermelho/.test(EV(e.t))),u=G.at(-1);
+ $('mini').innerHTML=`<div class="mi"><span style="background:${c[0]}">${nm(h)}</span><span class="p">${g?`${esc(g[0])} a ${esc(g[1])}`:'x'}</span><span style="background:${c[1]}">${nm(a)}</span><span class="t ${on?'':'n'}">${esc(st)}</span></div>${u?`<div class="ul">${esc(u.m)} ${lance(u,h,a)}</div>`:''}${caixa()}`;
+ // escalações
+ const of=d?.esc?.every(Boolean)?d.esc.map((e,i)=>F.oficialTime(J,e,[h,a][i])):null,ofi=!!(of&&of[0]&&of[1]);
+ T=ofi?of:[h,a].map(t=>{const H=F.historico(J,t);return H.length?{t,...F.prever(H,J.fora||{})}:null});
+ const ao=ofi&&rolando()&&o.num!='14',nome=NUM.find(n=>n[0]==o.num)[1];
+ $('tag').textContent=`${ofi?'Escalação oficial':'Escalação provável'}. ${nome}: ${ao?'neste jogo':'média por jogo'}`;
+ $('js').innerHTML=T.map((x,i)=>x?x.ids.map((id,k)=>{const [l,t]=pos(i,x.vagas[k]),v=ao?vivo(id,o.num):media(id,x.t,o.num).toFixed(1).replace('.',',');return `<button class="jg" data-i="${i}" data-k="${k}" style="left:${l}%;top:${t}%"><i style="background:${c[i]}">${v}</i><span>${esc(F.curto(J.jog[id].n))}${x.ent?.[id]?` <u>${esc(x.ent[id])}</u>`:''}${ofi&&vivo(id,10)?' <u>expulso</u>':''}</span></button>`}).join(''):'').join('');
+ marca();
+ if(rolando()){const L=linhas(b);$('est').innerHTML=L;$('lado').innerHTML=L+`<div class="lc">${[...d.ev].reverse().slice(0,3).map(e=>`<div><b>${esc(e.m)}</b><span>${lance(e,h,a)}</span></div>`).join('')}</div>`}
+ else{const m=(t,k)=>{const l=Object.values(J.jogos).filter(x=>x[1]==t||x[2]==t).map(x=>x[1]==t?0:1);return l.length};
+  const s=t=>{const r={};for(const k of [4,5,6,14,8,9,11]){let n=0;for(const p of Object.values(J.jog))for(const l of p.j)if(J.jogos[l[0]][1+l[1]]==t)n+=l[k]||0;r[k]=n/(m(t)||1)}return r},A=s(h),B=s(a);
+  const L=[[11,'Gols'],[4,'Chutes'],[5,'Chutes no alvo'],[6,'Faltas'],[14,'Desarmes'],[8,'Impedimentos'],[9,'Amarelos']].map(([k,n])=>{const t=A[k]+B[k]||1;return `<div class="l"><b>${br(A[k].toFixed(1))}</b><span>${n}</span><b>${br(B[k].toFixed(1))}</b><div class="bar"><i style="width:${A[k]/t*100}%;background:${b[0]}"></i><i style="flex:1;background:${b[1]}"></i></div></div>`}).join('');
+  $('est').innerHTML=L;$('lado').innerHTML='<div style="text-align:center;font-weight:700">Médias por jogo na temporada</div>'+L}
+}
+function marca(){const R=foco&&T[0]&&T[1]?F.rivais(T[foco.i].vagas[foco.k],T[1-foco.i].vagas):[];
+ for(const n of document.querySelectorAll('.jg')){const i=+n.dataset.i,k=+n.dataset.k,x=foco&&i!=foco.i?R.findIndex(r=>r.k==k):-1;n.className='jg'+(!foco?'':i==foco.i&&k==foco.k?' eu':x==0?' r1':x>0?' r2':' off')}
+ if(!R.length){$('li').innerHTML='';return}const [x,y]=pos(foco.i,T[foco.i].vagas[foco.k]);
+ $('li').innerHTML=(T[foco.i].vagas[foco.k].g?'':`<rect x="0" y="${y-10}" width="100" height="20"/>`)+R.map((r,n)=>{const [u,w]=pos(1-foco.i,T[1-foco.i].vagas[r.k]);return `<line x1="${x}" y1="${y}" x2="${u}" y2="${w}" ${n?'stroke-dasharray="9 10"':''}/>`}).join('')}
+$('campo').onclick=e=>{const n=e.target.closest('.jg'),f=n&&{i:+n.dataset.i,k:+n.dataset.k};foco=f&&!(foco&&foco.i==f.i&&foco.k==f.k)?f:null;marca()};
+const url=()=>{const p=new URLSearchParams();if(o.h){p.set('casa',o.h);p.set('fora',o.a)}p.set('cena',o.cena);p.set('num',o.num);if(o.girar)p.set('girar','1');if(o.cam)p.set('camera','1');return location.href.split(/[?#]/)[0]+'?'+p};
+const guarda=()=>{try{history.replaceState(null,'',url())}catch{}desenha()};
+$('num').innerHTML=NUM.map(n=>`<option value="${n[0]}">${n[1]}</option>`).join('');$('num').value=o.num;$('cena').value=o.cena;$('girar').checked=o.girar;$('cama').checked=o.cam;
+$('jogo').onchange=e=>{[o.h,o.a]=e.target.value?e.target.value.split('|'):['',''];d=null;guarda();buscaJogo()};
+$('cena').onchange=e=>{o.cena=e.target.value;guarda()};$('num').onchange=e=>{o.num=e.target.value;guarda()};$('girar').onchange=e=>{o.girar=e.target.checked;guarda()};$('cama').onchange=e=>{o.cam=e.target.checked;guarda()};
+$('copia').onclick=async()=>{const u=url();try{await navigator.clipboard.writeText(u);$('msg').textContent='Link copiado. Cole como fonte de navegador, em 1920 x 1080.'}catch{$('msg').textContent=u}};
+setInterval(()=>{if(!o.girar)return;const L=NUM.filter(n=>!(rolando()&&n[0]=='14'));o.num=L[(L.findIndex(n=>n[0]==o.num)+1)%L.length][0];$('num').value=o.num;desenha()},12000);
+let sum;const mostra=()=>{$('ctl').classList.remove('x');clearTimeout(sum);sum=setTimeout(()=>{if(!$('ctl').contains(document.activeElement)||!document.activeElement.matches('select'))$('ctl').classList.add('x')},3500)};
+addEventListener('pointermove',mostra);addEventListener('keydown',mostra);$('ctl').addEventListener('change',e=>e.target.blur());if(!location.search)mostra();else $('ctl').classList.add('x');
+const ajusta=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);$('palco').style.transform=`translate(${(innerWidth-1920*k)/2}px,${o.cena=='placar'?0:(innerHeight-1080*k)/2}px) scale(${k})`};addEventListener('resize',ajusta);ajusta();
+(async()=>{desenha();await buscaLista();buscaJogo()})();
+}
+</script></body></html>
